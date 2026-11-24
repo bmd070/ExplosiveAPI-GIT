@@ -16,13 +16,12 @@ import ru.bmd07.explosive_api.server_packets.SyncMapPayload;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 import static ru.bmd07.explosive_api.Explosive_api.LOGGER;
 
 public class GunpowderCounter {
     // List of recipes
-    private static final Map<Node, Integer> ALL_RECIPES = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Node> ALL_NODES = new HashMap<>();
     // My Map with id-gPower
     private static final Map<ResourceLocation, Integer> EXPLOSIVE_MAP = new ConcurrentHashMap<>();
     // My map with id-gPower for ALL items
@@ -54,7 +53,7 @@ public class GunpowderCounter {
 
         // Clear ALL maps and lists
         EXPLOSIVE_MAP.clear();
-        ALL_RECIPES.clear();
+        ALL_NODES.clear();
         COMPUTED_RECIPES.clear();
 
         // In Map put ALL G power from config
@@ -62,11 +61,10 @@ public class GunpowderCounter {
         // Copy gPower map in map of items with gPower
         COMPUTED_RECIPES.putAll(EXPLOSIVE_MAP);
 
-        buildRecipeList(level);
+        buildRecipeGraph(level);
 
         // ALL recipes needed in analyze of gPower
-        for (Map.Entry<Node, Integer> e : ALL_RECIPES.entrySet()) {
-            Node n = e.getKey();
+        for (Node n : ALL_NODES.values()) {
             analyzeRecipe(n);
         }
 
@@ -82,135 +80,119 @@ public class GunpowderCounter {
         LOGGER.info("Time on analyze spent: " + resultTime + " ms");
     }
 
-    // Recipe builder
-    private static void buildRecipeList(Level level) {
-        RecipeManager recipeManager = level.getRecipeManager();
-
-        // Check ALL items in game
-        for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
-            Recipe<?> recipe = holder.value();
-            ItemStack result = recipe.getResultItem(level.registryAccess());
-            if (result.isEmpty()) continue;
-
-            ResourceLocation resultId = BuiltInRegistries.ITEM.getKey(result.getItem());
-
-            // Create our 'Node' id(result)-list_of_other_id(recipe) (check class if interested)
-            Node tree = new Node(resultId, null);
-
-            // Make tree of recipe of this id
-            buildTree(tree, level);
-
-            // This tree we put into map
-            ALL_RECIPES.put(tree, result.getCount());
-        }
-    }
-
     // Main analyzer
-    private static void analyzeRecipe(Node recipe) {
-        Deque<Node> stack = new ArrayDeque<>();
-        stack.push(recipe);
+    private static void analyzeRecipe(Node root) {
+        if (COMPUTED_RECIPES.containsKey(root.getId())) return;
+
+        Deque<Node> stack = new ArrayDeque<>(); // Analyzer stack
+        Set<ResourceLocation> visiting = new HashSet<>(); // Loop defender
+
+        stack.push(root);
+        visiting.add(root.getId());
 
         while (!stack.isEmpty()) {
-            Node current = stack.peek(); // current id in tree
-            boolean canICompute = true; // flag to start computing gPower
+            Node current = stack.peek(); // Current result
+            ResourceLocation currentId = current.getId(); // Current id
 
-            if (COMPUTED_RECIPES.containsKey(current.getId())) {
+            // If we computed
+            if (COMPUTED_RECIPES.containsKey(currentId)) {
                 stack.pop();
+                visiting.remove(currentId);
                 continue;
             }
 
+            // If this item has no recipe
             if (current.getNext().isEmpty()) {
-                COMPUTED_RECIPES.put(current.getId(), 0);
+                COMPUTED_RECIPES.put(currentId, 0);
                 stack.pop();
+                visiting.remove(currentId);
                 continue;
             }
 
-            // Check ALL id in ingredients
-            for (Node node : current.getNext()) {
-                if (!COMPUTED_RECIPES.containsKey(node.getId())) {
-                    canICompute = false;
-                    stack.push(node);
-                    break;
-                }
+            boolean canCompute = true; // Can we compute G POWER!!!
+
+            // Check ingredients
+            for (Node child : current.getNext()) {
+                ResourceLocation childId = child.getId(); // Ingredient id
+                if (COMPUTED_RECIPES.containsKey(childId)) continue; // If computed we continue
+                if (visiting.contains(childId)) continue; // If it there again, continue
+
+                // Else if we don't know how many G power there, we compute it
+                canCompute = false;
+                stack.push(child);
+                visiting.add(childId);
+                break;
             }
 
-            // Computing
-            if (canICompute) {
-                int gPower = 0; // G power
-                int countOfOutput = ALL_RECIPES.getOrDefault(current, 0); // Get count of items in output
-                int countOfRecipes = current.getCountOfRecipes();
+            // If we know G power of all ingredient...
+            if (canCompute) {
+                int gPower = 0; // G... POWEEER!!!!
+                int countOfOutput = current.getOutputCount(); // Count of output
+                int countOfRecipes = Math.max(1, current.getCountOfRecipes()); // Count of recipes
 
-                for (Node node : current.getNext()) {
-                    gPower += COMPUTED_RECIPES.get(node.getId());
+                // Sum of all recipe
+                for (Node child : current.getNext()) {
+                    gPower += COMPUTED_RECIPES.getOrDefault(child.getId(), 0);
                 }
 
-                if (countOfOutput > 0) {
-                    gPower /= countOfOutput;
-                    gPower /= countOfRecipes;
-                }
+                gPower /= countOfOutput; // divide by the count of output
+                gPower /= countOfRecipes; // divide by the quantity count of recipes
 
-                // Put G power into the map of G power if it > 0
-                if (gPower > 0) EXPLOSIVE_MAP.put(current.getId(), gPower);
-                // Put G power into the map of G power of ALL items anyway
-                COMPUTED_RECIPES.put(current.getId(), gPower);
-                // Stop calculating him
+                if (gPower > 0) EXPLOSIVE_MAP.put(currentId, gPower); // Put in explosive map
+                COMPUTED_RECIPES.put(currentId, gPower); // Put in computed map
+
                 stack.pop();
+                visiting.remove(currentId);
             }
         }
     }
 
-    // Tree of recipe builder
-    private static void buildTree(Node tree, Level level) {
-        Queue<Node> queue = new LinkedList<>();
-        Set<ResourceLocation> visited = new HashSet<>(); //Loop checker
+    // Recipe graph builder
+    private static void buildRecipeGraph(Level level) {
+        RecipeManager recipeManager = level.getRecipeManager();
+        var registryAccess = level.registryAccess();
 
-        queue.add(tree);
+        // Index ALL recipes
+        Map<ResourceLocation, List<Recipe<?>>> recipesByResult = new HashMap<>(); // Local recipe map
+        Map<ResourceLocation, Integer> outputCounts = new HashMap<>(); // Saver of count of output
 
-        while (!queue.isEmpty()) {
-            Node current = queue.poll(); // Current id in tree
-            List<Recipe<?>> recipes = getRecipe(current.getId(), level); // All its recipes
+        for (RecipeHolder<?> holder : recipeManager.getRecipes()) {
+            Recipe<?> recipe = holder.value(); // The recipe
+            if (recipe == null) continue;
 
-            // Skip if we saw it
-            if (visited.contains(current.getId())) {
-                continue;
-            }
+            ItemStack result = recipe.getResultItem(registryAccess); // Output item
+            if (result.isEmpty()) continue;
 
-            // Add id in checker
-            visited.add(current.getId());
+            ResourceLocation resultId = BuiltInRegistries.ITEM.getKey(result.getItem()); // Id
+            recipesByResult.computeIfAbsent(resultId, k -> new ArrayList<>()).add(recipe); // Add to map item-recipes if needed
+            outputCounts.putIfAbsent(resultId, result.getCount()); // Save count of output
+        }
 
-            // Check all recipes
+        // Build the graph
+        for (Map.Entry<ResourceLocation, List<Recipe<?>>> entry : recipesByResult.entrySet()) {
+            ResourceLocation resultId = entry.getKey(); // id
+            List<Recipe<?>> recipes = entry.getValue(); // Its recipes
+
+            Node parentNode = ALL_NODES.computeIfAbsent(resultId, Node::new); // Start point
+            parentNode.setCountOfRecipes(recipes.size()); // Link count of recipes
+            parentNode.setOutputCount(outputCounts.getOrDefault(resultId, 1)); // Link count of output
+
+            // Check ALL recipes
             for (Recipe<?> recipe : recipes) {
-                if (recipe == null) continue;
+                for (Ingredient ingredient : recipe.getIngredients()) {
+                    ItemStack[] items = ingredient.getItems();
+                    if (items.length == 0) continue;
 
-                for (Ingredient ingredients : recipe.getIngredients()) {
-                    ItemStack[] items = ingredients.getItems();
-                    if (items.length <= 0) continue;
+                    for (ItemStack item : items) {
+                        ResourceLocation ingredientId = BuiltInRegistries.ITEM.getKey(item.getItem()); // Id
+                        if (ingredientId.equals(resultId)) continue; // If we saw it, continue
 
-                    ItemStack item = items[0];
-
-                    ResourceLocation childId = BuiltInRegistries.ITEM.getKey(item.getItem());
-
-                    Node child = new Node(childId, current);
-                    current.add(child);
-
-                    queue.add(child);
+                        Node childNode = ALL_NODES.computeIfAbsent(ingredientId, Node::new); // Ingredient
+                        parentNode.add(childNode); // Link ingredient
+                    }
                 }
             }
-
-            current.setCountOfRecipes(recipes.size());
         }
-    }
-
-    // Getting recipes from id
-    private static List<Recipe<?>> getRecipe(ResourceLocation id, Level level) {
-        return level.getRecipeManager().getRecipes().stream()
-                .filter(holder -> {
-                    var resultStack = holder.value().getResultItem(level.registryAccess());
-                    ResourceLocation resultId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(resultStack.getItem());
-                    return resultId.equals(id);
-                })
-                .map(RecipeHolder::value)
-                .collect(Collectors.<Recipe<?>>toList());
     }
 
     // Check bool of analyze
