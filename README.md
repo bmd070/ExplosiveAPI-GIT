@@ -1,4 +1,4 @@
-# ExplosiveAPI-GIT
+<img width="509" height="228" alt="image" src="https://github.com/user-attachments/assets/444c8bd7-b4b8-40b8-8156-0ec5a330b0cd" /># ExplosiveAPI-GIT
 **[English](#english)** | **[Русский](#русский)**
 
 # Русский
@@ -31,7 +31,7 @@ If you have a stack of gunpowder in your hand, inventory, or chest, the slot wil
 # How the counter works
 First, during the server-side launch, a graph is built from all the recipes. The explosion hazard starts being calculated from bottom to top.
 Items that are not in the configs and do not have a recipe receive 0G; then items with a recipe are considered:
-the mod calculates the amount of G strength, adds it up, and divides it by the output quantity and the number of recipes.
+the mod calculates the amount of G power, adds it up, and divides it by the output quantity and the number of recipes.
 For example, dynamite. It is crafted from 5 sand and 5 gunpowder -> sand = 0G -> gunpowder = 1G -> dynamite = 5G.  
 # What functions can be used for your add-on
 You will only need the GunpowderCounter class.  
