@@ -6,8 +6,9 @@
 # О моде
 Мод из себя представляет счетчик взрывоопасных веществ. Возьмем, например, ванильный порох.  
 По умолчанию его взрывоопасность измеряется в 1 G силу:  
+<img width="509" height="228" alt="image" src="https://github.com/user-attachments/assets/a7cdf8f4-520c-4566-b869-3ffa46ff87e2" />  
 Если у вас в руке, инвентаре или сундуке будет стак пороха, то суммарно у слота будет 64 G силы:  
-<img width="533" height="230" alt="image" src="https://github.com/user-attachments/assets/7776eb77-f32b-4d95-bc42-26a47a498ba4" />
+<img width="533" height="230" alt="image" src="https://github.com/user-attachments/assets/7776eb77-f32b-4d95-bc42-26a47a498ba4" />  
 # Как работает счетчик
 Сначала во время запуска серверной части строится граф из всех рецептов. Взрывоопасность начинает считаться снизу вверх.
 Предметы, которых нет в конфигах, и у которых нет рецепта, получают 0G, потом рассматриваются предметы с рецептом:
@@ -23,9 +24,10 @@
 This repository was created for my ExplosiveApi library! Here you can find all the necessary functions for your add‑on.  
 # About the mod
 The mod is a counter of explosive substances. Take vanilla gunpowder, for example.  
-By default, its explosiveness is measured in 1 G force:  
-If you have a stack of gunpowder in your hand, inventory, or chest, the slot will have a total of 64 G of force:  
-<img width="530" height="234" alt="image" src="https://github.com/user-attachments/assets/08e8c94b-9de2-4482-b9b9-77c4ea5c620a" />
+By default, its explosiveness is measured in 1 G power:  
+<img width="523" height="236" alt="image" src="https://github.com/user-attachments/assets/0727e1b6-2ec6-496d-9fdd-bc20be9e8c47" />  
+If you have a stack of gunpowder in your hand, inventory, or chest, the slot will have a total of 64 G of power:  
+<img width="530" height="234" alt="image" src="https://github.com/user-attachments/assets/08e8c94b-9de2-4482-b9b9-77c4ea5c620a" />  
 # How the counter works
 First, during the server-side launch, a graph is built from all the recipes. The explosion hazard starts being calculated from bottom to top.
 Items that are not in the configs and do not have a recipe receive 0G; then items with a recipe are considered:
