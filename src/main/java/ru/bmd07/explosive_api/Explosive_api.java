@@ -14,7 +14,6 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.slf4j.Logger;
 import ru.bmd07.explosive_api.internal.ConfigWorker;
 import ru.bmd07.explosive_api.init.Config;
-import ru.bmd07.explosive_api.init.ExplosiveDataRegister;
 import ru.bmd07.explosive_api.internal.*;
 import ru.bmd07.explosive_api.server_packets.*;
 
@@ -31,8 +30,6 @@ public class Explosive_api {
         // Register Config
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modEventBus.register(ConfigWorker.class);
-        // Register ExplosiveData
-        ExplosiveDataRegister.register(modEventBus);
         // Register Commands
         NeoForge.EVENT_BUS.addListener(CommandsExplosive::register);
         // Register Updater

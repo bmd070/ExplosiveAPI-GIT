@@ -11,7 +11,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import ru.bmd07.explosive_api.data.Node;
-import ru.bmd07.explosive_api.init.ExplosiveDataRegister;
 import ru.bmd07.explosive_api.server_packets.SyncMapPayload;
 
 import java.util.*;
@@ -205,18 +204,8 @@ public class GunpowderCounter {
     public static int getExplosivePowerFromItem(ItemStack stack) {
         if (stack.isEmpty()) return 0;
 
-        Integer data = stack.get(ExplosiveDataRegister.GPOWER_EXPLOSIVEAPI_PROPERTIES.get());
-
-        if (data != null && data > 0) {
-            return data;
-        }
-
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         int power = EXPLOSIVE_MAP.getOrDefault(itemId, 0);
-
-        if (power > 0) {
-            stack.set(ExplosiveDataRegister.GPOWER_EXPLOSIVEAPI_PROPERTIES.get(), power);
-        }
 
         return power;
     }
@@ -231,11 +220,10 @@ public class GunpowderCounter {
         ConfigWorker.updateCache();
         isAnalyzed = false;
         analyzeAllRecipes(level);
-    }
 
-    // Returns G power from Map
-    public static int getPowerFromCache(ResourceLocation id) {
-        return EXPLOSIVE_MAP.getOrDefault(id, 0);
+        if (!level.isClientSide()) {
+            PacketDistributor.sendToAllPlayers(new SyncMapPayload(new HashMap<>(EXPLOSIVE_MAP)));
+        }
     }
 
     // Update client map
