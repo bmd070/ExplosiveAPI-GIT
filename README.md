@@ -17,7 +17,8 @@ For example, dynamite. It is crafted from 5 sand and 5 gunpowder -> sand = 0G ->
 # What functions can be used for your add-on
 You will only need the GunpowderCounter class.  
 Checking for the completion of recipe analysis: ``GunpowderCounter.isCacheLoaded();``  
-Obtaining G power from an item: ``GunpowderCounter.getExplosivePowerFromItem(ItemStack stack);``  
+Obtaining G power from an item: ``GunpowderCounter.getExplosivePower(ItemStack stack);``  
+Obtaining the total G power from a slot, rounded to the thousandths place: ``GunpowderCounter.getTotalExplosivePower(ItemStack stack)``  
 Obtaining a copy of the entire map of explosive items (ResourceLocation, Integer): ``GunpowderCounter.getPowerCache();``  
 Recalculating G power: ``GunpowderCounter.recomputeCache(Level level)``
 # Русский
@@ -37,6 +38,7 @@ Recalculating G power: ``GunpowderCounter.recomputeCache(Level level)``
 # Какие функции могут использоваться для вашего аддона
 Вам понадобится только класс GunpowderCounter.  
 Проверка на завершения анализа рецептов: ``GunpowderCounter.isCacheLoaded();``  
-Получение G силы из предмета: ``GunpowderCounter.getExplosivePowerFromItem(ItemStack stack);``  
+Получение G силы из предмета: ``GunpowderCounter.getExplosivePower(ItemStack stack);``  
+Получение округленного до тысячных G силы из слота: ``GunpowderCounter.getTotalExplosivePower(ItemStack stack)``  
 Получение копии вообще всей карты взрывоопасных вещей(ResourceLocation, Integer): ``GunpowderCounter.getPowerCache();``  
 Пересчит G силы: ``GunpowderCounter.recomputeCache(Level level)``  
