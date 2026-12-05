@@ -35,12 +35,11 @@ public class CommandsExplosive {
 
         String itemName = stack.getHoverName().getString();
 
-        double gPower = GunpowderCounter.getRoundedExplosivePower(stack);
+        double gPower = GunpowderCounter.getExplosivePower(stack);
 
         boolean hasG = gPower > 0;
 
-        double totalDblGpower = gPower * stack.getCount();
-        long totalLongGpower = (long) gPower * stack.getCount();
+        String totalGpower = GunpowderCounter.getTotalExplosivePower(stack);
 
         context.getSource().sendSuccess(
                 () -> Component.literal("§8===== Explosive Info ====="),
@@ -60,11 +59,7 @@ public class CommandsExplosive {
                     false
             );
             context.getSource().sendSuccess(
-                    () -> Component.literal("§7All power: §c" + (
-                            totalLongGpower > Integer.MAX_VALUE ?
-                            String.valueOf(totalLongGpower) :
-                            String.valueOf(totalDblGpower)
-                    )),
+                    () -> Component.literal("§7All power: §c" + totalGpower),
                     false
             );
         }

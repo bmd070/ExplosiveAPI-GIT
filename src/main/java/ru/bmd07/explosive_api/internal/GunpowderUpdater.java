@@ -11,10 +11,11 @@ public class GunpowderUpdater {
         ItemStack stack = event.getItemStack();
         if (stack.isEmpty()) return;
 
-        double power = GunpowderCounter.getRoundedExplosivePower(stack);
+        double power = GunpowderCounter.getExplosivePower(stack);
+        String totalPower = GunpowderCounter.getTotalExplosivePower(stack);
 
         if (power > 0) {
-            event.getToolTip().add(Component.literal("§6Explosive power: " + power * stack.getCount() + "G"));
+            event.getToolTip().add(Component.literal("§6Explosive power: " + totalPower + "G"));
         }
     }
 }

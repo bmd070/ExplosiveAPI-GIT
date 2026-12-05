@@ -15,12 +15,20 @@ import ru.bmd07.explosive_api.server_packets.SyncMapPayload;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static ru.bmd07.explosive_api.Explosive_api.LOGGER;
 
 public class GunpowderCounter {
+    // Format to round G power
+    private static final DecimalFormat POWER_FORMAT = new DecimalFormat("0.###", DecimalFormatSymbols.getInstance(Locale.US));
+    static {
+        POWER_FORMAT.setRoundingMode(RoundingMode.HALF_UP);
+    }
+
     // List of recipes
     private static final Map<ResourceLocation, Node> ALL_NODES = new HashMap<>();
     // My Map with id-gPower
@@ -213,11 +221,16 @@ public class GunpowderCounter {
         return power;
     }
 
-    // Returns G power of item but in format 'x.xxxG'. Don't use in big loops
-    public static double getRoundedExplosivePower(ItemStack stack) {
-        double power = getExplosivePower(stack);
+    // Returns G power of items but in format 'x.xxxG'. Don't use in big loops
+    public static String getTotalExplosivePower(ItemStack stack) {
+        double total = getExplosivePower(stack) * stack.getCount();
+        if (total <= 0) return "0";
 
-        return BigDecimal.valueOf(power).setScale(3, RoundingMode.HALF_UP).doubleValue();
+        if (total > Integer.MAX_VALUE) {
+            return String.valueOf((long) total);
+        }
+
+        return POWER_FORMAT.format(total);
     }
 
     // Returns copy of Map with id-gPower
