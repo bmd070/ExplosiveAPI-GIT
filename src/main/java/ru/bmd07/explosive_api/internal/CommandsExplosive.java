@@ -22,7 +22,7 @@ public class CommandsExplosive {
         );
     }
 
-    //Just info of item in hand
+    // Just info of item in hand
     private static int getInfo(CommandContext<CommandSourceStack> context) {
         var player = context.getSource().getPlayer();
         if (player == null) return 0;
@@ -35,9 +35,12 @@ public class CommandsExplosive {
 
         String itemName = stack.getHoverName().getString();
 
-        int gPower = GunpowderCounter.getExplosivePowerFromItem(stack);
+        double gPower = GunpowderCounter.getRoundedExplosivePower(stack);
 
-        boolean hasG = gPower > 0 ? true : false;
+        boolean hasG = gPower > 0;
+
+        double totalDblGpower = gPower * stack.getCount();
+        long totalLongGpower = (long) gPower * stack.getCount();
 
         context.getSource().sendSuccess(
                 () -> Component.literal("§8===== Explosive Info ====="),
@@ -57,7 +60,11 @@ public class CommandsExplosive {
                     false
             );
             context.getSource().sendSuccess(
-                    () -> Component.literal("§7All power: §c" + (long) gPower * stack.getCount()),
+                    () -> Component.literal("§7All power: §c" + (
+                            totalLongGpower > Integer.MAX_VALUE ?
+                            String.valueOf(totalLongGpower) :
+                            String.valueOf(totalDblGpower)
+                    )),
                     false
             );
         }
@@ -65,7 +72,7 @@ public class CommandsExplosive {
         return 1;
     }
 
-    //This command reload Map of explosive items values
+    // This command reload Map of explosive items values
     private static int reload(CommandContext<CommandSourceStack> context) {
         var player = context.getSource().getPlayer();
         if (player == null) return 0;

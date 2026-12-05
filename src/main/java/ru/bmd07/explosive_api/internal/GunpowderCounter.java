@@ -13,6 +13,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import ru.bmd07.explosive_api.data.Node;
 import ru.bmd07.explosive_api.server_packets.SyncMapPayload;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,9 +24,9 @@ public class GunpowderCounter {
     // List of recipes
     private static final Map<ResourceLocation, Node> ALL_NODES = new HashMap<>();
     // My Map with id-gPower
-    private static final Map<ResourceLocation, Integer> EXPLOSIVE_MAP = new ConcurrentHashMap<>();
+    private static volatile Map<ResourceLocation, Double> EXPLOSIVE_MAP = new ConcurrentHashMap<>();
     // My map with id-gPower for ALL items
-    private static final Map<ResourceLocation, Integer> COMPUTED_RECIPES = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Double> COMPUTED_RECIPES = new ConcurrentHashMap<>();
 
     // Bool for to know is analyze started
     private static boolean isAnalyzed = false;
@@ -35,6 +37,7 @@ public class GunpowderCounter {
         analyzeAllRecipes(event.getServer().getLevel(Level.OVERWORLD));
     }
 
+    // Send actual explosive map to players on joining to server
     @SubscribeEvent
     public void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
@@ -102,7 +105,7 @@ public class GunpowderCounter {
 
             // If this item has no recipe
             if (current.getNext().isEmpty()) {
-                COMPUTED_RECIPES.put(currentId, 0);
+                COMPUTED_RECIPES.put(currentId, 0.0);
                 stack.pop();
                 visiting.remove(currentId);
                 continue;
@@ -125,13 +128,13 @@ public class GunpowderCounter {
 
             // If we know G power of all ingredient...
             if (canCompute) {
-                int gPower = 0; // G... POWEEER!!!!
+                double gPower = 0; // G... POWEEER!!!!
                 int countOfOutput = current.getOutputCount(); // Count of output
                 int countOfRecipes = Math.max(1, current.getCountOfRecipes()); // Count of recipes
 
                 // Sum of all recipe
                 for (Node child : current.getNext()) {
-                    gPower += COMPUTED_RECIPES.getOrDefault(child.getId(), 0);
+                    gPower += COMPUTED_RECIPES.getOrDefault(child.getId(), 0.0);
                 }
 
                 gPower /= countOfOutput; // divide by the count of output
@@ -201,17 +204,24 @@ public class GunpowderCounter {
 
     // Public methods for other classes
     // Returns G power of item
-    public static int getExplosivePowerFromItem(ItemStack stack) {
-        if (stack.isEmpty()) return 0;
+    public static double getExplosivePower(ItemStack stack ) {
+        if (stack == null || stack.isEmpty()) return 0;
 
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        int power = EXPLOSIVE_MAP.getOrDefault(itemId, 0);
+        double power = EXPLOSIVE_MAP.getOrDefault(itemId, 0.0);
 
         return power;
     }
 
+    // Returns G power of item but in format 'x.xxxG'. Don't use in big loops
+    public static double getRoundedExplosivePower(ItemStack stack) {
+        double power = getExplosivePower(stack);
+
+        return BigDecimal.valueOf(power).setScale(3, RoundingMode.HALF_UP).doubleValue();
+    }
+
     // Returns copy of Map with id-gPower
-    public static Map<ResourceLocation, Integer> getPowerCache() {
+    public static Map<ResourceLocation, Double> getPowerCache() {
         return new HashMap<>(EXPLOSIVE_MAP);
     }
 
@@ -227,8 +237,7 @@ public class GunpowderCounter {
     }
 
     // Update client map
-    public static void updateClientMap(Map<ResourceLocation, Integer> newData) {
-        EXPLOSIVE_MAP.clear();
-        EXPLOSIVE_MAP.putAll(newData);
+    public static void updateClientMap(Map<ResourceLocation, Double> newData) {
+        EXPLOSIVE_MAP = Map.copyOf(newData);
     }
 }

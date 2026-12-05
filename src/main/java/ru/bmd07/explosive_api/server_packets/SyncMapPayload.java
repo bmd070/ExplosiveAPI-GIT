@@ -15,7 +15,7 @@ import java.util.Map;
 import static ru.bmd07.explosive_api.Explosive_api.MODID;
 
 // Payload for EXPLOSIVE_MAP in GunpowderCounter
-public record SyncMapPayload(Map<ResourceLocation, Integer> data) implements CustomPacketPayload {
+public record SyncMapPayload(Map<ResourceLocation, Double> data) implements CustomPacketPayload {
 
     public static final Type<SyncMapPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "sync_map"));
@@ -24,7 +24,7 @@ public record SyncMapPayload(Map<ResourceLocation, Integer> data) implements Cus
             ByteBufCodecs.map(
                     HashMap::new,
                     ResourceLocation.STREAM_CODEC,
-                    ByteBufCodecs.VAR_INT
+                    ByteBufCodecs.DOUBLE
             ),
             SyncMapPayload::data,
             SyncMapPayload::new
