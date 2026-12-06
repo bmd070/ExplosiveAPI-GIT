@@ -14,6 +14,9 @@ First, during the server-side launch, a graph is built from all the recipes. The
 Items that are not in the configs and do not have a recipe receive 0G; then items with a recipe are considered:
 the mod calculates the amount of G power, adds it up, and divides it by the output quantity and the number of recipes.
 For example, dynamite. It is crafted from 5 sand and 5 gunpowder -> sand = 0G -> gunpowder = 1G -> dynamite = 5G.  
+# What commands are available in the mod
+Reload: ``/explosiveAPI reload``  
+Info about explosion power in hand: ``/explosiveAPI getInfo``  
 # What functions can be used for your add-on
 You will only need the GunpowderCounter class.  
 Checking for the completion of recipe analysis: ``GunpowderCounter.isCacheLoaded();``  
@@ -27,14 +30,17 @@ Recalculating G power: ``GunpowderCounter.recomputeCache(Level level)``
 # О моде
 Мод из себя представляет счетчик взрывоопасных веществ. Возьмем, например, ванильный порох.  
 По умолчанию его взрывоопасность измеряется в 1 G силу:  
-<img width="509" height="228" alt="image" src="https://github.com/user-attachments/assets/a7cdf8f4-520c-4566-b869-3ffa46ff87e2" />  
+<img width="543" height="235" alt="image" src="https://github.com/user-attachments/assets/c0bcaa01-7c99-4dfa-bc93-ae79c409aad5" />  
 Если у вас в руке, инвентаре или сундуке будет стак пороха, то суммарно у слота будет 64 G силы:  
-<img width="533" height="230" alt="image" src="https://github.com/user-attachments/assets/7776eb77-f32b-4d95-bc42-26a47a498ba4" />  
+<img width="568" height="234" alt="image" src="https://github.com/user-attachments/assets/b111a7fa-6fe2-4dd5-bc79-2b5faead1ad6" />  
 # Как работает счетчик
 Сначала во время запуска серверной части строится граф из всех рецептов. Взрывоопасность начинает считаться снизу вверх.
 Предметы, которых нет в конфигах, и у которых нет рецепта, получают 0G, потом рассматриваются предметы с рецептом:
 мод считает количество G силы, складывает ее и делит на количество на выходе и количество рецептов.
 Например, динамит. Он крафтится из 5 песка и 5 пороха -> песок = 0G -> порох = 1G -> динамит = 5G.  
+# Какие команды есть в моде
+Перезагрузка: ``/explosiveAPI reload``  
+Просмотр инфо о взрывоопасности предмета в руке: ``/explosiveAPI getInfo``  
 # Какие функции могут использоваться для вашего аддона
 Вам понадобится только класс GunpowderCounter.  
 Проверка на завершения анализа рецептов: ``GunpowderCounter.isCacheLoaded();``  
