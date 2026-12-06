@@ -13,7 +13,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import ru.bmd07.explosive_api.data.Node;
 import ru.bmd07.explosive_api.server_packets.SyncMapPayload;
 
-import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -32,7 +31,7 @@ public class GunpowderCounter {
     // List of recipes
     private static final Map<ResourceLocation, Node> ALL_NODES = new HashMap<>();
     // My Map with id-gPower
-    private static volatile Map<ResourceLocation, Double> EXPLOSIVE_MAP = new ConcurrentHashMap<>();
+    private static final Map<ResourceLocation, Double> EXPLOSIVE_MAP = new ConcurrentHashMap<>();
     // My map with id-gPower for ALL items
     private static final Map<ResourceLocation, Double> COMPUTED_RECIPES = new ConcurrentHashMap<>();
 
@@ -222,7 +221,15 @@ public class GunpowderCounter {
     }
 
     // Returns G power of items but in format 'x.xxxG'. Don't use in big loops
-    public static String getTotalExplosivePower(ItemStack stack) {
+    public static String getStringExplosivePower(ItemStack stack) {
+        double power = getExplosivePower(stack);
+        if (power <= 0) return "0";
+
+        return POWER_FORMAT.format(power);
+    }
+
+    // Same but G power in slot
+    public static String getStringTotalExplosivePower(ItemStack stack) {
         double total = getExplosivePower(stack) * stack.getCount();
         if (total <= 0) return "0";
 
@@ -251,6 +258,7 @@ public class GunpowderCounter {
 
     // Update client map
     public static void updateClientMap(Map<ResourceLocation, Double> newData) {
-        EXPLOSIVE_MAP = Map.copyOf(newData);
+        EXPLOSIVE_MAP.clear();
+        EXPLOSIVE_MAP.putAll(newData);
     }
 }
