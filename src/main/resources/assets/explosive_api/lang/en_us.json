@@ -1,5 +1,12 @@
 {
-  "itemGroup.explosive_api": "Example Mod Tab",
-  "block.explosive_api.example_block": "Example Block",
-  "item.explosive_api.example_item": "Example Item"
+  "tooltip.explosive_api.explosive_power": "Explosive power: %s",
+  "command.explosive_api.info.header": "===== Explosive Info =====",
+  "command.explosive_api.info.item": "Item: %s",
+  "command.explosive_api.info.exist_g": "Exist G: %s",
+  "command.explosive_api.info.yes": "YES",
+  "command.explosive_api.info.no": "NO",
+  "command.explosive_api.info.power_one": "Power in one item: %s",
+  "command.explosive_api.info.power_all": "All power: %s",
+  "command.explosive_api.info.empty": "Hand is empty!",
+  "command.explosive_api.info.cache_recomputed": "Cache recomputed! %s items updated"
 }

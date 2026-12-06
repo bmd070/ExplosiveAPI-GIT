@@ -1,0 +1,12 @@
+{
+  "tooltip.explosive_api.explosive_power": "Взрывоопасность: %s",
+  "command.explosive_api.info.header": "===== Инфо взрывоопасности =====",
+  "command.explosive_api.info.item": "Предмет: %s",
+  "command.explosive_api.info.exist_g": "Есть ли G: %s",
+  "command.explosive_api.info.yes": "ДА",
+  "command.explosive_api.info.no": "НЕТ",
+  "command.explosive_api.info.power_one": "В одном предмете: %s",
+  "command.explosive_api.info.power_all": "Во всех: %s",
+  "command.explosive_api.info.empty": "Рука пуста!",
+  "command.explosive_api.info.cache_recomputed": "Кэш пересчитан! %s предметов обновлено"
+}

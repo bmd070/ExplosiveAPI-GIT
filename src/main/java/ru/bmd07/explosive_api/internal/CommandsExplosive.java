@@ -1,6 +1,7 @@
 package ru.bmd07.explosive_api.internal;
 
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -29,37 +30,59 @@ public class CommandsExplosive {
 
         ItemStack stack = player.getMainHandItem();
         if (stack.isEmpty()) {
-            context.getSource().sendFailure(Component.literal("§cHand is empty!"));
+            context.getSource().sendFailure(
+                    Component.translatable("command.explosive_api.info.empty")
+                            .withStyle(ChatFormatting.WHITE)
+            );
             return 1;
         }
 
         String itemName = stack.getHoverName().getString();
 
         double gPower = GunpowderCounter.getExplosivePower(stack);
+        String sGpower = GunpowderCounter.getStringExplosivePower(stack);
 
         boolean hasG = gPower > 0;
 
-        String totalGpower = GunpowderCounter.getTotalExplosivePower(stack);
+        String totalGpower = GunpowderCounter.getStringTotalExplosivePower(stack);
 
         context.getSource().sendSuccess(
-                () -> Component.literal("§8===== Explosive Info ====="),
+                () -> Component.translatable("command.explosive_api.info.header")
+                        .withStyle(ChatFormatting.DARK_GRAY),
                 false
         );
+
         context.getSource().sendSuccess(
-                () -> Component.literal("§7Item: §f" + itemName),
+                () -> Component.translatable(
+                        "command.explosive_api.info.item",
+                        Component.literal(itemName).withStyle(ChatFormatting.WHITE)
+                ).withStyle(ChatFormatting.GRAY),
                 false
         );
+
+        Component statusText = hasG
+                ? Component.translatable("command.explosive_api.info.yes").withStyle(ChatFormatting.DARK_GREEN)
+                : Component.translatable("command.explosive_api.info.no").withStyle(ChatFormatting.DARK_RED);
+
         context.getSource().sendSuccess(
-                () -> Component.literal("§7Exist G: " + (hasG ? "§2YES" : "§4NO")),
+                () -> Component.translatable("command.explosive_api.info.exist_g", statusText)
+                        .withStyle(ChatFormatting.GRAY),
                 false
         );
+
         if (hasG) {
             context.getSource().sendSuccess(
-                    () -> Component.literal("§7Power in one item: §c" + + gPower),
+                    () -> Component.translatable(
+                            "command.explosive_api.info.power_one",
+                            Component.literal(sGpower + "G").withStyle(ChatFormatting.RED)
+                    ).withStyle(ChatFormatting.GRAY),
                     false
             );
             context.getSource().sendSuccess(
-                    () -> Component.literal("§7All power: §c" + totalGpower),
+                    () -> Component.translatable(
+                            "command.explosive_api.info.power_all",
+                            Component.literal(totalGpower + "G").withStyle(ChatFormatting.RED)
+                    ).withStyle(ChatFormatting.GRAY),
                     false
             );
         }
@@ -74,7 +97,9 @@ public class CommandsExplosive {
 
         GunpowderCounter.recomputeCache(player.level());
         context.getSource().sendSuccess(
-                () -> Component.literal("§aCache recomputed! " + GunpowderCounter.getPowerCache().size() + " items updated"),
+                () -> Component.translatable("command.explosive_api.info.cache_recomputed",
+                        GunpowderCounter.getPowerCache().size())
+                        .withStyle(ChatFormatting.GREEN),
                 true
         );
         return 1;
