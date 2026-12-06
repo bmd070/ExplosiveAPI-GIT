@@ -21,9 +21,12 @@ Info about explosion power in hand: ``/explosiveAPI getInfo``
 You will only need the GunpowderCounter class.  
 Checking for the completion of recipe analysis: ``GunpowderCounter.isCacheLoaded();``  
 Obtaining G power from an item: ``GunpowderCounter.getExplosivePower(ItemStack stack);``  
-Obtaining the total G power from a slot, rounded to the thousandths place: ``GunpowderCounter.getTotalExplosivePower(ItemStack stack)``  
 Obtaining a copy of the entire map of explosive items (ResourceLocation, Integer): ``GunpowderCounter.getPowerCache();``  
-Recalculating G power: ``GunpowderCounter.recomputeCache(Level level)``
+Recalculating G power: ``GunpowderCounter.recomputeCache(Level level)``  
+  
+**Don't use the following methods too often!**  
+Obtaining the total G power from an item, rounded to the thousandths place (String value): ``GunpowderCounter.getStringExplosivePower(ItemStack stack);``  
+Obtaining the total G power from a slot, rounded to the thousandths place (String value): ``GunpowderCounter.getStringTotalExplosivePower(ItemStack stack)``  
 # Русский
 Этот репозиторий создан для моей библиотеке ExplosiveApi! Здесь вы можете найти все нужные функции для вашего аддона.  
 Словосочетание ``G сила`` здесь расшифровывается, как ``gunpowder сила`` (ну типа пороховая сила).  
@@ -45,6 +48,9 @@ Recalculating G power: ``GunpowderCounter.recomputeCache(Level level)``
 Вам понадобится только класс GunpowderCounter.  
 Проверка на завершения анализа рецептов: ``GunpowderCounter.isCacheLoaded();``  
 Получение G силы из предмета: ``GunpowderCounter.getExplosivePower(ItemStack stack);``  
-Получение округленного до тысячных G силы из слота: ``GunpowderCounter.getTotalExplosivePower(ItemStack stack)``  
 Получение копии вообще всей карты взрывоопасных вещей(ResourceLocation, Integer): ``GunpowderCounter.getPowerCache();``  
 Пересчит G силы: ``GunpowderCounter.recomputeCache(Level level)``  
+  
+**Не используйте следующие методы слишком часто!**  
+Получение округленного до тысячных G силы из предмета типа String: ``GunpowderCounter.getStringExplosivePower(ItemStack stack);``  
+Получение округленного до тысячных G силы из слота типа String: ``GunpowderCounter.getStringTotalExplosivePower(ItemStack stack)``  
